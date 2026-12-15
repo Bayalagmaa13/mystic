@@ -16,6 +16,7 @@ import { Card, ErrorState, Header } from '@/components/ui';
 export default function Forgot() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // sent — линк илгээгдсэн бол амжилттай карт харуулна
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +25,8 @@ export default function Forgot() {
     setLoading(true);
     setError(null);
     const { error: e } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: Linking.createURL('/login'),
+      // Имэйл дэх линк дээр дарахад апп руу (mystic://reset) буцна
+      redirectTo: Linking.createURL('reset'),
     });
     setLoading(false);
     if (e) return setError(friendlyError(e));

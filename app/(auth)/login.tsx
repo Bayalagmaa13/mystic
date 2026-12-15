@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Нэвтрэх дэлгэц (/login)
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Link, router } from 'expo-router';
@@ -13,6 +14,7 @@ import { Button } from '@/components/Button';
 import { ErrorState } from '@/components/ui';
 
 export default function Login() {
+  // useState — талбар бүрийн утга, алдаа, ачаалж байгаа эсэхийг хадгална
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -21,6 +23,7 @@ export default function Login() {
 
   async function submit() {
     // Формын шалгалт (validation)
+    // Алдаануудыг цуглуулаад, нэг ч байвал серверт илгээхгүй
     const next: typeof errors = {};
     if (!emailOk(email)) next.email = 'Зөв имэйл хаяг оруулна уу';
     if (password.length < 6) next.password = 'Нууц үг хамгийн багадаа 6 тэмдэгт';
@@ -29,9 +32,11 @@ export default function Login() {
 
     setLoading(true);
     setServerError(null);
+    // Supabase Auth-аар имэйл + нууц үгээр нэвтэрнэ. Амжилттай бол session SecureStore-д хадгалагдана
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setLoading(false);
     if (error) return setServerError(friendlyError(error));
+    // replace — буцах товчоор нэвтрэх дэлгэц рүү эргэж ирэхгүй
     router.replace('/');
   }
 

@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Бүртгүүлэх дэлгэц (/register)
 import { useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { router } from 'expo-router';
@@ -17,9 +18,11 @@ export default function Register() {
   const [errors, setErrors] = useState<Partial<Record<keyof typeof form, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  // Нэг функцээр бүх талбарыг шинэчилнэ. Төрсөн огноонд maskDate-ээр зураас автоматаар нэмнэ
   const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: k === 'birth' ? maskDate(v) : v }));
 
   // Төрсөн огноо бичих явцад ордыг шууд харуулна
+  // Огноо зөв бол ордыг тооцоод доор шууд харуулна
   const birthDate = parseBirthDate(form.birth);
   const sign = useMemo(() => (birthDate ? signForDate(birthDate) : null), [form.birth]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -28,6 +31,7 @@ export default function Register() {
     if (form.name.trim().length < 2) e.name = 'Нэрээ оруулна уу';
     if (!emailOk(form.email)) e.email = 'Зөв имэйл хаяг оруулна уу';
     if (!birthDate) e.birth = 'Огноог ОООО-СС-ӨӨ хэлбэрээр бичнэ үү (жишээ: 2003-04-12)';
+    // Нууц үг: хамгийн багадаа 8 тэмдэгт, дор хаяж 1 тоо
     if (form.password.length < 8) e.password = 'Нууц үг хамгийн багадаа 8 тэмдэгт';
     else if (!/\d/.test(form.password)) e.password = 'Нууц үгэнд дор хаяж 1 тоо орсон байна';
     if (form.confirm !== form.password) e.confirm = 'Нууц үг таарахгүй байна';
@@ -37,6 +41,7 @@ export default function Register() {
     setLoading(true);
     setServerError(null);
     // full_name, birth_date-г metadata-гаар илгээнэ → DB trigger profile үүсгэж, ордыг тооцно
+    // Шинэ хэрэглэгч үүсгэнэ. options.data (metadata)-г серверийн handle_new_user trigger уншиж profile үүсгэнэ
     const { data, error } = await supabase.auth.signUp({
       email: form.email.trim(),
       password: form.password,
@@ -45,6 +50,7 @@ export default function Register() {
     setLoading(false);
     if (error) return setServerError(friendlyError(error));
 
+    // Имэйл баталгаажуулалт асаалттай бол session шууд үүсэхгүй — имэйлээ шалгахыг сануулна
     if (!data.session) {
       Alert.alert('Имэйлээ шалгана уу', 'Бүртгэл үүслээ. Имэйлд ирсэн линк дээр дарж баталгаажуулаад нэвтэрнэ үү.');
       router.replace('/login');
