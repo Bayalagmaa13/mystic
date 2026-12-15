@@ -1,5 +1,6 @@
+// ФАЙЛЫН ҮҮРЭГ: Профайл таб (/profile) — аватар, статистик, тохиргоо, гарах
 import { useState } from 'react';
-import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Pressable, Switch, View } from 'react-native';
+import { ActionSheetIOS, ActivityIndicator, Alert, Image, Modal, Platform, Pressable, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
@@ -18,6 +19,9 @@ export default function ProfileTab() {
   const { session, profile, refreshProfile, signOut } = useAuth();
   const stats = useQuery(() => (session ? orderStats(session.user.id) : Promise.resolve(null)), [session?.user.id], { refetchOnFocus: true });
   const [uploading, setUploading] = useState(false);
+  // preview — шахсан боловч хараахан илгээгээгүй зургийн зам
+  const [preview, setPreview] = useState<string | null>(null);
+  // !! — утгыг boolean болгоно: token байвал true
   const [pushOn, setPushOn] = useState(!!profile?.push_token);
   const [dailyOn, setDailyOn] = useState(false);
 
@@ -33,16 +37,26 @@ export default function ProfileTab() {
   const sign = signById(profile.zodiac_sign_id);
   const uid = session.user.id;
 
-  // КАМЕР: камер эсвэл цомгоос сонгох → шахах → Storage руу илгээх
+  // КАМЕР 1-р алхам: сонгох → 512px болгож шахах → урьдчилан харуулах (энд юу ч илгээхгүй)
   async function changeAvatar(source: ImageSource) {
     try {
       const uri = await pickImage(source);
       if (!uri) return;
-      setUploading(true);
-      const small = await compressImage(uri);
-      const url = await uploadAvatar(uid, small);
+      setPreview(await compressImage(uri));
+    } catch (e) {
+      Alert.alert('Зураг сонгоход алдаа гарлаа', friendlyError(e));
+    }
+  }
+
+  // КАМЕР 2-р алхам: «Хадгалах» дарсны дараа Storage руу илгээж, profile-д URL хадгална
+  async function saveAvatar() {
+    if (!preview) return;
+    setUploading(true);
+    try {
+      const url = await uploadAvatar(uid, preview);
       await updateProfile(uid, { avatar_url: url });
       await refreshProfile();
+      setPreview(null);
     } catch (e) {
       Alert.alert('Зураг солиход алдаа гарлаа', friendlyError(e));
     } finally {
@@ -50,6 +64,7 @@ export default function ProfileTab() {
     }
   }
 
+  // iOS дээр ActionSheet, Android дээр Alert цэс — платформын онцлогт тохируулсан
   function askSource() {
     const options = ['Камераар авах', 'Цомгоос сонгох', 'Болих'];
     if (Platform.OS === 'ios') {
@@ -66,6 +81,7 @@ export default function ProfileTab() {
     }
   }
 
+  // Push асаахад зөвшөөрөл + token авна; авч чадаагүй бол Switch-ийг буцааж унтраана
   async function togglePush(v: boolean) {
     setPushOn(v);
     if (v) {
@@ -80,6 +96,7 @@ export default function ProfileTab() {
     refreshProfile();
   }
 
+  // Өглөө 9 цагийн локал сануулгыг товлох / цуцлах
   async function toggleDaily(v: boolean) {
     setDailyOn(v);
     try { await scheduleDailyReminder(v); } catch { setDailyOn(!v); }
@@ -117,6 +134,13 @@ export default function ProfileTab() {
       </View>
 
       <Card style={{ paddingVertical: 4 }}>
+        {/* Админ цэс зөвхөн role = 'admin' хэрэглэгчид харагдана */}
+        {profile.role === 'admin' ? (
+          <>
+            <MenuRow icon="stats-chart-outline" label="Админ хэсэг" onPress={() => router.push('/admin')} />
+            <Divider />
+          </>
+        ) : null}
         <MenuRow icon="person-outline" label="Хувийн мэдээлэл" onPress={() => router.push('/profile/edit')} />
         <Divider />
         <MenuRow icon="heart-outline" label="Дуртай таротчид" onPress={() => router.push('/favorites')} />
@@ -128,11 +152,26 @@ export default function ProfileTab() {
         <MenuRow icon="alarm-outline" label="Өглөө 9 цагт зурхай сануулах" right={<Switch value={dailyOn} onValueChange={toggleDaily} trackColor={{ true: colors.lavender, false: colors.border }} thumbColor="#fff" />} />
       </Card>
 
+      {/* Илгээхээс өмнө зургаа урьдчилан харах цонх */}
+      <Modal visible={!!preview} transparent animationType="fade" onRequestClose={() => { if (!uploading) setPreview(null); }}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(8,6,15,0.85)', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+          <Card style={{ alignItems: 'center', gap: 16, alignSelf: 'stretch' }}>
+            <Txt variant="h3">Энэ зургийг хадгалах уу?</Txt>
+            {preview ? <Image source={{ uri: preview }} style={{ width: 200, height: 200, borderRadius: 100 }} /> : null}
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Болих" kind="ghost" disabled={uploading} style={{ flex: 1 }} onPress={() => setPreview(null)} />
+              <Button title="Хадгалах" loading={uploading} style={{ flex: 1 }} onPress={saveAvatar} />
+            </View>
+          </Card>
+        </View>
+      </Modal>
+
       <Button title="Гарах" kind="danger" icon="log-out-outline" onPress={confirmLogout} />
     </Screen>
   );
 }
 
+// Статистикийн жижиг карт (тоо + шошго)
 function Stat({ n, label, onPress }: { n?: number; label: string; onPress?: () => void }) {
   return (
     <Card style={{ flex: 1, alignItems: 'center', gap: 2, padding: 12 }} onPress={onPress}>
@@ -142,6 +181,7 @@ function Stat({ n, label, onPress }: { n?: number; label: string; onPress?: () =
   );
 }
 
+// Цэсний нэг мөр: икон + нэр + баруун талд сум эсвэл Switch
 function MenuRow({ icon, label, onPress, right }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress?: () => void; right?: React.ReactNode }) {
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={{ height: 54, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
