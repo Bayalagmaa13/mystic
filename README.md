@@ -1,6 +1,6 @@
 # Mystic ✦ Зурхай ба Тарот
 
-Н. Баялагмаа (B22FT1005, 498)
+  Н. Баялагмаа (B22FT1005, 498)
 
 Өдөр тутмын зурхай, ордын тохироо, өдрийн тарот хөзөр зэргийг үнэгүй үзэх боломжтой. Таротчинд асуулт илгээх үйлчилгээг QPay-ээр төлнө. React Native (Expo) болон Supabase дээр хийсэн full-stack мобайл апп.
 
@@ -87,8 +87,13 @@ Android дээр Expo Go push мэдэгдэл дэмжихгүй тул push-и
 ### 5. Админ эрх
 SQL Editor дээр:
 ```sql
+-- Trigger нь админ биш хүний role өөрчлөлтийг буцаадаг тул нэг transaction дотор түр унтраана
+begin;
+alter table public.profiles disable trigger profiles_before_update;
 update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'таны@имэйл.mn');
+alter table public.profiles enable trigger profiles_before_update;
+commit;
 ```
 
 ---

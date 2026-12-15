@@ -1,14 +1,17 @@
 // QPay v2 API + төлбөр баталгаажуулах нийтлэг логик (Deno / Supabase Edge Functions)
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
+// CORS толгойнууд — өөр домэйноос (апп, вэб) дуудахыг зөвшөөрнө
 export const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+// Объектыг JSON хариу болгож буцаах туслах
 export const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
+// Серверийн нууц тохиргоог (secret) уншина; байхгүй бол алдаа шиднэ
 const env = (k: string, fallback?: string) => {
   const v = Deno.env.get(k) ?? fallback;
   if (v === undefined) throw new Error(`${k} secret тохируулаагүй байна`);
@@ -34,13 +37,16 @@ export async function requireUser(req: Request) {
   return data.user;
 }
 
+// HTTP статус кодтой алдаа (401, 404, 409 ...) — функцууд үүнийг барьж зөв статус буцаана
 export class HttpError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
 // ------------------------------------------------------------------ QPay API
+// QPay-ийн нэвтрэх token-ийг санах ойд хадгална — хүсэлт бүрт дахин нэвтрэхгүй
 let cachedToken: { token: string; exp: number } | null = null;
 
+// Хугацаа дуусахаас 1 минутын өмнө хүртэл хуучин token-оо ашиглана. Basic auth = client_id:secret-ийг base64 болгосон
 async function qpayToken(): Promise<string> {
   if (cachedToken && cachedToken.exp > Date.now() + 60_000) return cachedToken.token;
   const basic = btoa(`${env('QPAY_CLIENT_ID', 'TEST_MERCHANT')}:${env('QPAY_CLIENT_SECRET', '123456')}`);
@@ -51,6 +57,7 @@ async function qpayToken(): Promise<string> {
   return cachedToken.token;
 }
 
+// QPay-ийн /v2/invoice хариуны бүтэц
 export interface QPayInvoice {
   invoice_id: string;
   qr_text: string;
@@ -58,6 +65,7 @@ export interface QPayInvoice {
   urls: { name: string; description: string; logo: string; link: string }[];
 }
 
+// QPay-д нэхэмжлэх үүсгэж QR + банкны линкүүдийг авна. mock горимд хуурамч нэхэмжлэх буцаана
 export async function qpayCreateInvoice(p: { orderNo: string; amount: number; description: string; receiver: string; callbackUrl: string }): Promise<QPayInvoice> {
   if (MODE() === 'mock') {
     return { invoice_id: `MOCK-${p.orderNo}`, qr_text: `MOCK:${p.orderNo}:${p.amount}`, qr_image: MOCK_QR, urls: [] };
@@ -71,6 +79,7 @@ export async function qpayCreateInvoice(p: { orderNo: string; amount: number; de
       invoice_receiver_code: p.receiver,
       invoice_description: p.description,
       amount: p.amount,
+      // Төлбөр ормогц QPay энэ хаяг (qpay-webhook) руу хандана
       callback_url: p.callbackUrl,
     }),
   });
@@ -111,6 +120,7 @@ export async function verifyAndMarkPaid(db: SupabaseClient, orderId: string) {
     .from('orders')
     .update({ status: 'paid' })
     .eq('id', orderId)
+    // Зөвхөн pending байвал paid болгоно — давхар дуудагдсан ч нэг л удаа өөрчлөгдөж, нэг л push явна
     .eq('status', 'pending')
     .select('id, order_no, user_id, total_amount, tarot_readers(name)')
     .maybeSingle();
@@ -138,4 +148,5 @@ export async function sendPush(db: SupabaseClient, userId: string, title: string
 }
 
 // 1x1 цагаан PNG — mock горимд QR-ийн оронд
+// Mock горимд QR-ийн оронд харуулах 1x1 хэмжээтэй зураг
 const MOCK_QR = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=';
