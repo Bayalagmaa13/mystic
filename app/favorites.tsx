@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Дуртай таротчид (/favorites)
 import { router } from 'expo-router';
 import { useRequireAuth, useQuery, useTopics } from '@/hooks';
 import { listFavorites, toggleFavorite } from '@/services/api';
@@ -12,6 +13,7 @@ export default function Favorites() {
   const uid = session?.user.id;
   const q = useQuery(() => (uid ? listFavorites(uid) : Promise.resolve([] as TarotReader[])), [uid], { refetchOnFocus: true });
 
+  // Жагсаалтаас шууд хасаад серверээс устгана; алдаа гарвал дахин ачаална
   async function remove(id: string) {
     if (!uid) return;
     q.setData((l) => l?.filter((r) => r.id !== id) ?? l);

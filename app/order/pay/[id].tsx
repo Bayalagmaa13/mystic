@@ -27,6 +27,7 @@ export default function Pay() {
   const [error, setError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // Амжилттай дэлгэц рүү ганц л удаа шилжихийн тулд (realtime болон шалгалт зэрэг ирж болно)
   const done = useRef(false);
 
   const goSuccess = useCallback(() => {
@@ -35,6 +36,7 @@ export default function Pay() {
     router.replace(`/order/success/${id}`);
   }, [id]);
 
+  // Захиалгыг уншаад: аль хэдийн төлсөн бол амжилттай руу, цуцалсан бол алдаа, үгүй бол нэхэмжлэх үүсгэнэ
   const init = useCallback(async () => {
     setError(null);
     try {
@@ -51,10 +53,12 @@ export default function Pay() {
   useEffect(() => { if (session) init(); }, [session, init]);
 
   // REALTIME: webhook төлөвийг «paid» болгомогц энд мэдэгдэл ирнэ
+  // 1-р зам: webhook төлвийг paid болгомогц энд мэдэгдэл ирнэ
   useOrderRealtime(session ? `id=eq.${id}` : null, (row) => {
     if (row.status === 'paid') goSuccess();
   });
 
+  // 3-р зам: «Төлбөр шалгах» товч. silent=true бол алдаа, мессеж харуулахгүй
   const check = useCallback(async (silent = false) => {
     if (!silent) setChecking(true);
     setNote(null);
@@ -71,10 +75,12 @@ export default function Pay() {
 
   // Банкны аппаас буцаж ирэхэд автоматаар шалгана
   useEffect(() => {
+    // 2-р зам: банкны аппаас буцаж ирэхэд (active) автоматаар шалгана
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active' && payment) check(true); });
     return () => sub.remove();
   }, [payment, check]);
 
+  // Банкны аппыг deep link-ээр нээнэ; суугаагүй бол QR уншуулахыг санал болгоно
   async function openBank(link: string) {
     try {
       await Linking.openURL(link);

@@ -17,6 +17,7 @@ import { Card, Header } from '@/components/ui';
 export default function EditProfile() {
   const session = useRequireAuth();
   const { profile, refreshProfile } = useAuth();
+  // Одоогийн утгуудаар эхлүүлнэ
   const [name, setName] = useState(profile?.full_name ?? '');
   const [birth, setBirth] = useState(profile?.birth_date ?? '');
   const [errors, setErrors] = useState<{ name?: string; birth?: string }>({});
@@ -25,6 +26,7 @@ export default function EditProfile() {
   const date = parseBirthDate(birth);
   const sign = date ? signForDate(date) : null;
 
+  // Шалгаад хадгална; серверийн trigger төрсөн огнооноос ордыг дахин тооцно
   async function save() {
     const e: typeof errors = {};
     if (name.trim().length < 2) e.name = 'Нэрээ оруулна уу';

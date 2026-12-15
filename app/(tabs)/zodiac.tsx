@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Зурхай таб (/zodiac) — 12 ордын тор + ордын тохироо руу орох карт
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,6 +9,7 @@ import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Card } from '@/components/ui';
 
+// Махбод бүрийн өнгөт цэг
 const ELEMENT_COLOR: Record<string, string> = { Гал: '#F08A6C', Шороо: '#C9A46B', Хий: '#8EE3D0', Ус: '#7FB2FF' };
 
 export default function ZodiacTab() {

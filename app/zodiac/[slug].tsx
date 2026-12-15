@@ -1,3 +1,5 @@
+// ФАЙЛЫН ҮҮРЭГ: Нэг ордын дэлгэрэнгүй (/zodiac/aries гэх мэт).
+// [slug] — динамик зам: URL-ийн хэсэг slug хувьсагч болж ирнэ.
 import { useState } from 'react';
 import { Share, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -11,6 +13,7 @@ import { Screen } from '@/components/Screen';
 import { Txt } from '@/components/Txt';
 import { Card, Chip, Divider, EmptyState, ErrorState, Header, IconButton, ScoreBar, Skeleton } from '@/components/ui';
 
+// key — өнөөдрөөс хэдэн өдрийн зөрүүтэй вэ
 const DAYS = [
   { key: -1, label: 'Өчигдөр' },
   { key: 0, label: 'Өнөөдөр' },
@@ -18,14 +21,17 @@ const DAYS = [
 ];
 
 export default function SignDetail() {
+  // URL-аас slug-ийг уншина
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const sign = signBySlug(slug) ?? SIGNS[0];
   const [offset, setOffset] = useState(0);
 
   const date = new Date();
+  // Өчигдөр/маргааш: өнөөдрийн огноонд offset нэмнэ
   date.setDate(date.getDate() + offset);
   const horo = useQuery(() => getHoroscope(sign.id, date), [sign.id, offset]);
 
+  // Share.share — утасны хуваалцах цонхоор (Messenger, Viber ...) зурхайг илгээнэ
   const share = () =>
     horo.data &&
     Share.share({ message: `${sign.name} ${glyph(sign)} — ${DAYS.find((d) => d.key === offset)?.label}\n\n${horo.data.content}\n\n— Mystic апп` });
@@ -90,6 +96,7 @@ export default function SignDetail() {
   );
 }
 
+// Азын өнгө, тоо, махбод харуулах жижиг карт
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <Card style={{ flex: 1, padding: 12, gap: 4 }}>

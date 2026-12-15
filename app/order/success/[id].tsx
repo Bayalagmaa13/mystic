@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Төлбөр амжилттай дэлгэц (/order/success/<id>)
 import { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -14,6 +15,7 @@ import { Card, StatusBadge } from '@/components/ui';
 export default function Success() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const order = useQuery(() => getOrder(id), [id]);
+  // Ногоон чагт 0.3 хэмжээнээс 1 хүртэл «үсэрч» томорно
   const scale = useRef(new Animated.Value(0.3)).current;
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export default function Success() {
   );
 }
 
+// Түлхүүр — утга хэлбэрийн нэг мөр (Захиалга: #123)
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

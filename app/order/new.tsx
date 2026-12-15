@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: CREATE — шинэ захиалга (/order/new?readerId=...). 3 алхам: сэдэв → асуултын тоо → асуултууд
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -12,11 +13,13 @@ import { Input } from '@/components/Input';
 import { Button } from '@/components/Button';
 import { Avatar, Card, ErrorState, Header, Skeleton, hashSeed } from '@/components/ui';
 
+// Сонгож болох асуултын тоо, MIN_LEN — асуултын хамгийн бага урт
 const COUNTS = [1, 3, 5] as const;
 const MIN_LEN = 5;
 
 /** CREATE: шинэ захиалга — сэдэв, асуултын тоо, асуултууд */
 export default function NewOrder() {
+  // Нэвтрээгүй бол /login руу шилжүүлнэ
   const session = useRequireAuth();
   const { readerId } = useLocalSearchParams<{ readerId: string }>();
   const reader = useQuery(() => getReader(readerId), [readerId]);
@@ -28,20 +31,26 @@ export default function NewOrder() {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Зөвхөн тухайн таротчны үйлчилдэг сэдвүүд
   const topics = useMemo(() => reader.data?.reader_topics?.map((rt) => rt.topics).filter(Boolean) ?? [], [reader.data]);
+  // Сэдэв сонгоогүй бол эхнийхийг автоматаар сонгоно
   useEffect(() => { if (!topicId && topics[0]) setTopicId(topics[0]!.id); }, [topics, topicId]);
 
   // Асуултын тоо өөрчлөгдөхөд талбаруудын тоог тааруулна (бичсэнийг хадгална)
   useEffect(() => {
+    // Асуултын тоо солигдоход талбаруудын тоог тааруулна; бичсэн текст хадгалагдана
     setQuestions((q) => Array.from({ length: count }, (_, i) => q[i] ?? ''));
   }, [count]);
 
+  // Үнийг ЗӨВХӨН ХАРУУЛАХ зорилгоор тооцно — жинхэнэ үнийг сервер тооцно
   const unit = reader.data?.price_per_question ?? 0;
   const full = unit * count;
   const total = calcTotal(unit, count);
+  // Асуулт бүр хүчинтэй эсэх; step — дээд талын явцын зурвасны алхам (1–3)
   const invalid = questions.map((q) => q.trim().length < MIN_LEN);
   const step = !topicId ? 1 : invalid.some(Boolean) ? 2 : 3;
 
+  // Шалгалт → createOrder → амжилттай бол төлбөрийн дэлгэц рүү
   async function submit() {
     setTouched(true);
     if (!topicId) return setError('Сэдвээ сонгоно уу');

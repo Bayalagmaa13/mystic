@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Тарот таб (/readers) — таротчдыг хайх, сэдвээр шүүх, эрэмбэлэх, infinite scroll
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -13,6 +14,8 @@ import { Input } from '@/components/Input';
 import { ReaderCard } from '@/components/cards';
 import { Chip, EmptyState, ErrorState, SkeletonList } from '@/components/ui';
 
+// SORT сонголтууд. Товч дарах бүрд дараагийнх руу шилжинэ (тойрог хэлбэрээр)
+// SORT товч дарахад: (одоогийн индекс + 1) % урт — сүүлийнхээс эхнийх рүү буцна
 const SORTS: { key: ReaderSort; label: string }[] = [
   { key: 'rating', label: 'Үнэлгээ ↓' },
   { key: 'price_asc', label: 'Хямд нь эхэнд' },
@@ -26,8 +29,10 @@ export default function Readers() {
   const [search, setSearch] = useState('');
   const [topicId, setTopicId] = useState<number | null>(null);
   const [sort, setSort] = useState<ReaderSort>('rating');
+  // Хэрэглэгч бичиж дуусаад 350мс-ийн дараа л хайлт явуулна
   const debounced = useDebounced(search);
 
+  // items — одоогоор ачаалсан таротчид, total — нийт тоо, page — сүүлд ачаалсан хуудас
   const [items, setItems] = useState<TarotReader[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
@@ -36,8 +41,10 @@ export default function Readers() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [favs, setFavs] = useState<Set<string>>(new Set());
+  // Хүсэлт бүрт дугаар өгч, зөвхөн хамгийн сүүлийнхийн хариуг хүлээн авна
   const reqId = useRef(0); // хуучин хариу шинэ хариуг дарахаас сэргийлнэ
 
+  // reset — эхнээс, more — дараагийн хуудас нэмэх, refresh — доош чирж шинэчлэх
   const load = useCallback(async (p: number, mode: 'reset' | 'more' | 'refresh') => {
     const id = ++reqId.current;
     if (mode === 'reset') setLoading(true);
@@ -47,6 +54,7 @@ export default function Readers() {
     try {
       const res = await listReaders({ page: p, search: debounced, topicId, sort });
       if (id !== reqId.current) return;
+      // Эхний хуудас бол солино, дараагийнх бол хуучны араас залгана
       setItems((prev) => (p === 0 ? res.rows : [...prev, ...res.rows]));
       setTotal(res.total);
       setPage(p);
@@ -58,6 +66,7 @@ export default function Readers() {
   }, [debounced, topicId, sort]);
 
   // Хайлт, шүүлт, эрэмбэ өөрчлөгдөхөд эхний хуудаснаас дахин ачаална
+  // load нь [debounced, topicId, sort]-оос хамаардаг тул эдгээрийн аль нэг өөрчлөгдөхөд дахин ачаална
   useEffect(() => { load(0, 'reset'); }, [load]);
 
   useEffect(() => {
@@ -65,12 +74,14 @@ export default function Readers() {
     else setFavs(new Set());
   }, [session]);
 
+  // Ачаалаагүй таротчин үлдсэн эсэх
   const hasMore = items.length < total;
   // INFINITE SCROLL: жагсаалтын төгсгөлд ойртоход дараагийн хуудсыг татна
   const onEndReached = () => {
     if (!loading && !loadingMore && hasMore) load(page + 1, 'more');
   };
 
+  // Дуртай товч: нэвтрээгүй бол login руу. Optimistic: UI-г шууд солиод, алдаа гарвал буцаана
   async function onFav(id: string) {
     if (!session) return router.push('/login');
     const isFav = favs.has(id);

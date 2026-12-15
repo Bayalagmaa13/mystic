@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Нүүр дэлгэц (/) — өнөөдрийн зурхай, 12 орд, өдрийн хөзөр, сарны фаз, онцлох таротчид
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -20,16 +21,22 @@ export default function Home() {
   const { profile, session } = useAuth();
   const topics = useTopics();
   // Зочин эсвэл орд тодорхойгүй хэрэглэгч ордоо сонгож болно
+  // Нэвтрээгүй эсвэл төрсөн огноогүй хэрэглэгчийн гараар сонгосон орд
   const [pickedSign, setPickedSign] = useState<number>(1);
+  // ?? — профайлд орд байвал түүнийг, үгүй бол сонгосныг авна
   const signId = profile?.zodiac_sign_id ?? pickedSign;
   const sign = signById(signId)!;
   const moon = moonPhase();
 
+  // Орд солигдох бүрд ([signId]) зурхайг дахин татна
   const horo = useQuery(() => getHoroscope(signId, new Date()), [signId]);
+  // Үнэлгээгээр эрэмбэлсэн эхний хуудаснаас 3 таротчин
   const readers = useQuery(() => listReaders({ page: 0, sort: 'rating' }).then((r) => r.rows.slice(0, 3)), []);
 
   const refreshing = horo.refreshing || readers.refreshing;
+  // Доош чирэхэд хоёр өгөгдлийг зэрэг шинэчилнэ
   const onRefresh = () => { horo.refresh(); readers.refresh(); };
+  // «Д.Болд» → «Болд»: хоосон зайгаар хувааж сүүлийн үгийг авна
   const firstName = profile?.full_name?.split(' ').pop() || 'Зочин';
 
   return (

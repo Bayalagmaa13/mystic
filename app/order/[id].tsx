@@ -21,6 +21,7 @@ export default function OrderDetail() {
   const q = useQuery(() => getOrder(id), [id]);
   const o = q.data;
 
+  // editing — асуулт засах горим, drafts — засаж буй текстүүд { асуултын id: текст }
   const [editing, setEditing] = useState(false);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -28,6 +29,7 @@ export default function OrderDetail() {
   // Таротчин хариулахад (status → answered) дэлгэц шууд шинэчлэгдэнэ
   useOrderRealtime(session ? `id=eq.${id}` : null, () => q.silent());
 
+  // Supabase 1:1 холбоог заримдаа массив, заримдаа объектоор буцаадаг тул хоёуланг шалгана
   const review: Review | null = Array.isArray(o?.reviews) ? o?.reviews[0] ?? null : (o?.reviews as Review | null) ?? null;
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
@@ -35,11 +37,13 @@ export default function OrderDetail() {
 
   if (!session) return null;
 
+  // Засах горимд орохдоо одоогийн асуултуудыг drafts руу хуулна
   function startEdit() {
     setDrafts(Object.fromEntries((o?.order_questions ?? []).map((x) => [x.id, x.question])));
     setEditing(true);
   }
 
+  // UPDATE: зөвхөн өөрчлөгдсөн асуултуудыг Promise.all-аар зэрэг хадгална
   async function saveEdit() {
     const bad = Object.values(drafts).some((v) => v.trim().length < 5);
     if (bad) return Alert.alert('Анхаар', 'Асуулт бүр хамгийн багадаа 5 тэмдэгт байна');
@@ -54,6 +58,7 @@ export default function OrderDetail() {
     } finally { setSaving(false); }
   }
 
+  // Захиалга цуцлах (pending → cancelled)
   function onCancel() {
     Alert.alert('Захиалгыг цуцлах уу?', 'Цуцалсан захиалгыг дахин сэргээх боломжгүй.', [
       { text: 'Үгүй', style: 'cancel' },
@@ -61,6 +66,7 @@ export default function OrderDetail() {
     ]);
   }
 
+  // DELETE: устгаад өмнөх дэлгэц рүү буцна
   function onDelete() {
     Alert.alert('Захиалгыг устгах уу?', 'Энэ үйлдлийг буцаах боломжгүй.', [
       { text: 'Үгүй', style: 'cancel' },
@@ -68,6 +74,7 @@ export default function OrderDetail() {
     ]);
   }
 
+  // Үнэлгээ илгээх / шинэчлэх (зөвхөн answered үед харагдана)
   async function sendReview() {
     if (!rating) return Alert.alert('Анхаар', 'Од дээр дарж үнэлгээ өгнө үү');
     setSaving(true);
@@ -182,12 +189,14 @@ export default function OrderDetail() {
   );
 }
 
+// Timeline-ийн 3 алхам: Үүссэн → Төлөгдсөн → Хариулсан
 const STEPS = [
   { key: 'pending', label: 'Үүссэн', icon: 'document-text-outline' },
   { key: 'paid', label: 'Төлөгдсөн', icon: 'card-outline' },
   { key: 'answered', label: 'Хариулсан', icon: 'sparkles-outline' },
 ] as const;
 
+// Одоогийн төлөв хүртэлх алхмуудыг алтлаг өнгөөр тодруулна; цуцлагдсан бол харуулахгүй
 function Timeline({ status }: { status: string }) {
   if (status === 'cancelled') return null;
   const idx = STEPS.findIndex((s) => s.key === status);

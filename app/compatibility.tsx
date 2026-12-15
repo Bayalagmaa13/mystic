@@ -13,17 +13,21 @@ import { Card, Header, IconButton, ScoreBar } from '@/components/ui';
 /** ШИНЭЛЭГ БОЛОМЖ: Ордын тохироо — махбод, зурхайн тойрог дээрх зайгаар тооцно */
 export default function Compatibility() {
   const { profile } = useAuth();
+  // a — таны орд (профайлаас), b — түүний орд (анхдагч Арслан)
   const [a, setA] = useState<Sign>(signById(profile?.zodiac_sign_id) ?? SIGNS[0]);
   const [b, setB] = useState<Sign>(SIGNS[4]);
   const [result, setResult] = useState<ReturnType<typeof compatibility> | null>(null);
+  // Хувийг 0-ээс тоолж өсгөх анимацын утга; shown — дэлгэцэнд харуулах бүхэл тоо
   const count = useRef(new Animated.Value(0)).current;
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
+    // Анимацын утга өөрчлөгдөх бүрд текстийг шинэчилнэ
     const id = count.addListener(({ value }) => setShown(Math.round(value)));
     return () => count.removeListener(id);
   }, [count]);
 
+  // Тохироог тооцоод тоолох анимацыг эхлүүлнэ
   function calc() {
     const r = compatibility(a, b);
     setResult(r);
@@ -68,6 +72,7 @@ export default function Compatibility() {
   );
 }
 
+// 12 ордоос нэгийг сонгох хэвтээ гүйлгэх жагсаалт
 function SignPicker({ title, value, onChange }: { title: string; value: Sign; onChange: (s: Sign) => void }) {
   return (
     <View style={{ gap: 8 }}>

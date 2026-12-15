@@ -1,3 +1,5 @@
+// ФАЙЛЫН ҮҮРЭГ: Аппын ҮНДСЭН layout — апп нээгдэхэд хамгийн түрүүнд ажиллана.
+// Expo Router дүрмээр app/ хавтасны _layout.tsx бүх дэлгэцийг ороодог.
 import { useEffect } from 'react';
 import { Stack, router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -11,8 +13,10 @@ import { OfflineBanner } from '@/components/OfflineBanner';
 import { colors } from '@/lib/theme';
 import '@/lib/notifications'; // мэдэгдлийн handler-ийг бүртгэнэ
 
+// Фонт, session ачаалагдах хүртэл эхлэлийн (splash) дэлгэцийг автоматаар нуухгүй
 SplashScreen.preventAutoHideAsync();
 
+// Stack навигац: дэлгэцүүд давхарлан нээгдэж, буцахад хаагдана
 function RootStack() {
   const { loading } = useAuth();
 
@@ -27,9 +31,11 @@ function RootStack() {
   }, []);
 
   useEffect(() => {
+    // Session уншиж дуусмагц splash-ыг нууна
     if (!loading) SplashScreen.hideAsync();
   }, [loading]);
 
+  // Ачаалж байхад юу ч зурахгүй (splash харагдсаар байна)
   if (loading) return null;
 
   return (
@@ -44,11 +50,13 @@ function RootStack() {
   );
 }
 
+// Хамгийн гадна талын компонент: фонт ачаалаад, бүх аппыг Provider-уудаар ороодог
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ PlayfairDisplay_700Bold, Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
   if (!fontsLoaded) return null;
 
   return (
+    // SafeAreaProvider — утасны цуургалан, дээд мөрөөс зай авах мэдээлэл өгнө
     <SafeAreaProvider>
       <AuthProvider>
         <StatusBar style="light" />

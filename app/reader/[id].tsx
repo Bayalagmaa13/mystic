@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Таротчны профайл (/reader/<id>) — танилцуулга, үнийн багц, сэтгэгдэл, «Асуулт илгээх»
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -15,6 +16,7 @@ import { Avatar, Badge, Card, Divider, ErrorState, IconButton, SectionTitle, Ske
 export default function ReaderDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
+  // Таротчин болон сэтгэгдлийг тусдаа татна — нэг нь алдаа өгсөн ч нөгөө нь харагдана
   const reader = useQuery(() => getReader(id), [id]);
   const reviews = useQuery(() => getReaderReviews(id), [id]);
   const [fav, setFav] = useState(false);
@@ -23,6 +25,7 @@ export default function ReaderDetail() {
     if (session) getFavoriteIds(session.user.id).then((s) => setFav(s.has(id))).catch(() => {});
   }, [session, id]);
 
+  // Optimistic update: зүрхийг шууд солиод, сервер алдаа өгвөл буцаана
   async function onFav() {
     if (!session) return router.push('/login');
     setFav((f) => !f);
@@ -112,6 +115,7 @@ export default function ReaderDetail() {
   );
 }
 
+// topBar — дээд талын буцах/дуртай товчнууд, footer — доод тогтмол товч
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 8 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12, backgroundColor: colors.bg, borderTopWidth: 1, borderTopColor: colors.border },

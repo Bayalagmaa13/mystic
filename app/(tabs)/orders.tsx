@@ -1,3 +1,4 @@
+// ФАЙЛЫН ҮҮРЭГ: Захиалга таб (/orders) — миний захиалгууд, төлвөөр шүүх, төлөх / цуцлах / устгах
 import { useState } from 'react';
 import { Alert, FlatList, RefreshControl, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
@@ -12,6 +13,7 @@ import { Button } from '@/components/Button';
 import { OrderCard } from '@/components/cards';
 import { Chip, EmptyState, ErrorState, SkeletonList } from '@/components/ui';
 
+// Төлвийн шүүлтүүрүүд. key: null бол бүгдийг харуулна
 const FILTERS = [
   { key: null, label: 'Бүгд' },
   { key: 'pending', label: 'Хүлээгдэж буй' },
@@ -24,9 +26,11 @@ export default function Orders() {
   const { session } = useAuth();
   const [status, setStatus] = useState<string | null>(null);
   const uid = session?.user.id;
+  // refetchOnFocus — өөр дэлгэцээс буцаж ирэхэд жагсаалт шинэчлэгдэнэ
   const q = useQuery(() => (uid ? listMyOrders(uid, status) : Promise.resolve([] as Order[])), [uid, status], { refetchOnFocus: true });
 
   // Захиалгын төлөв серверт өөрчлөгдөхөд жагсаалтыг шууд шинэчилнэ
+  // Realtime: миний аль нэг захиалгын төлөв серверт өөрчлөгдөхөд тухайн мөрийг жагсаалтад шууд солино
   useOrderRealtime(uid ? `user_id=eq.${uid}` : null, (row) => {
     q.setData((list) => list?.map((o) => (o.id === row.id ? { ...o, ...row } : o)) ?? list);
   });
@@ -40,6 +44,7 @@ export default function Orders() {
     );
   }
 
+  // Цуцлахаас өмнө баталгаажуулах цонх (Alert)
   function confirmCancel(o: Order) {
     // Устгах / цуцлахаас өмнө баталгаажуулах цонх
     Alert.alert('Захиалгыг цуцлах уу?', `#${o.order_no} захиалга цуцлагдана.`, [
@@ -53,6 +58,7 @@ export default function Orders() {
     ]);
   }
 
+  // Устгасны дараа серверээс дахин татахгүйгээр жагсаалтаас шууд хасна
   function confirmDelete(o: Order) {
     Alert.alert('Захиалгыг устгах уу?', 'Энэ үйлдлийг буцаах боломжгүй.', [
       { text: 'Үгүй', style: 'cancel' },
