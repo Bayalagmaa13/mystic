@@ -9,6 +9,7 @@ import { Txt } from './Txt';
 import { Button } from './Button';
 
 // ---------------------------------------------------------------- Card
+// Card — хүрээтэй саав. onPress өгвөл дарагддаг карт болно
 export function Card({ children, style, highlight, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; highlight?: boolean; onPress?: () => void }) {
   const body = (
     <View style={[styles.card, highlight && { backgroundColor: colors.surfaceHi, borderColor: colors.borderHi }, style]}>{children}</View>
@@ -23,7 +24,9 @@ export function Card({ children, style, highlight, onPress }: { children: ReactN
 
 // ---------------------------------------------------------------- Avatar
 /** Зураг байвал зургийг, үгүй бол нэрийн эхний үсгийг градиент дээр харуулна */
+// Avatar — дугуй профайл зураг
 export function Avatar({ name, uri, size = 48, seed = 0, ring }: { name: string; uri?: string | null; size?: number; seed?: number; ring?: boolean }) {
+  // seed-ээс 4 градиентын аль нэгийг сонгоно → нэг хүн үргэлж нэг өнгөтэй
   const g = gradients.avatars[Math.abs(seed) % gradients.avatars.length];
   const style = { width: size, height: size, borderRadius: size / 2 };
   return (
@@ -42,9 +45,11 @@ export function Avatar({ name, uri, size = 48, seed = 0, ring }: { name: string;
 }
 
 /** Нэрээс тогтмол тоо гаргана (аватарын өнгө сонгоход) */
+// Үсэг бүрийн кодыг (charCodeAt) нэмж нэг тоо гаргана
 export const hashSeed = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
 
 // ---------------------------------------------------------------- Badge / Chip
+// Badge — жижиг шошго (сэдэв, хөнгөлөлт ...)
 export function Badge({ label, bg = colors.surfaceHi, fg = colors.textSoft }: { label: string; bg?: string; fg?: string }) {
   return (
     <View style={[styles.badge, { backgroundColor: bg }]}>
@@ -53,11 +58,13 @@ export function Badge({ label, bg = colors.surfaceHi, fg = colors.textSoft }: { 
   );
 }
 
+// StatusBadge — захиалгын төлвийг theme.ts-ийн statusStyle-ийн өнгө, монгол нэрээр
 export function StatusBadge({ status }: { status: string }) {
   const s = statusStyle[status] ?? statusStyle.pending;
   return <Badge label={s.label} bg={s.bg} fg={s.fg} />;
 }
 
+// Chip — шүүлтүүрийн сонголт. active үед лаванда өнгөөр тодорно
 export function Chip({ label, active, onPress, icon }: { label: string; active?: boolean; onPress?: () => void; icon?: keyof typeof Ionicons.glyphMap }) {
   return (
     <Pressable
@@ -71,6 +78,7 @@ export function Chip({ label, active, onPress, icon }: { label: string; active?:
 }
 
 // ---------------------------------------------------------------- Header
+// IconButton — зөвхөн иконтой дөрвөлжин товч (буцах, хуваалцах ...)
 export function IconButton({ icon, onPress, color = colors.text, translucent }: { icon: keyof typeof Ionicons.glyphMap; onPress?: () => void; color?: string; translucent?: boolean }) {
   return (
     <Pressable
@@ -83,6 +91,7 @@ export function IconButton({ icon, onPress, color = colors.text, translucent }: 
   );
 }
 
+// Header — дэлгэцийн толгой: буцах товч + гарчиг + баруун талын нэмэлт
 export function Header({ title, right, onBack }: { title?: string; right?: ReactNode; onBack?: () => void }) {
   return (
     <View style={styles.header}>
@@ -94,9 +103,11 @@ export function Header({ title, right, onBack }: { title?: string; right?: React
 }
 
 // ---------------------------------------------------------------- Score bar
+// ScoreBar — оноог (жишээ 7/10) хэвтээ зурвасаар, 0-ээс өсөх анимацтай
 export function ScoreBar({ label, value, max = 10 }: { label: string; value: number; max?: number }) {
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
+    // Утгыг 0..1 харьцаа болгож 700мс-д сунгана. Өргөн өөрчлөгддөг тул useNativeDriver: false
     Animated.timing(anim, { toValue: value / max, duration: 700, useNativeDriver: false }).start();
   }, [value, max, anim]);
   return (
@@ -113,6 +124,7 @@ export function ScoreBar({ label, value, max = 10 }: { label: string; value: num
 }
 
 // ---------------------------------------------------------------- States
+// Skeleton — ачаалж байх үеийн анивчих саарал хайрцаг
 export function Skeleton({ width, height, radius: r = 8, style }: { width: number | `${number}%`; height: number; radius?: number; style?: StyleProp<ViewStyle> }) {
   const pulse = useRef(new Animated.Value(0.4)).current;
   useEffect(() => {
@@ -128,6 +140,7 @@ export function Skeleton({ width, height, radius: r = 8, style }: { width: numbe
   return <Animated.View style={[{ width, height, borderRadius: r, backgroundColor: '#221B3E', opacity: pulse }, style]} />;
 }
 
+// SkeletonList — жагсаалт ачаалж байхад хэдэн skeleton карт
 export function SkeletonList({ count = 3 }: { count?: number }) {
   return (
     <View style={{ gap: 12 }}>
@@ -144,6 +157,7 @@ export function SkeletonList({ count = 3 }: { count?: number }) {
   );
 }
 
+// EmptyState — өгөгдөл байхгүй үед икон, тайлбар, үйлдлийн товч
 export function EmptyState({ icon = 'sparkles-outline', title, text, action, onAction }: { icon?: keyof typeof Ionicons.glyphMap; title: string; text?: string; action?: string; onAction?: () => void }) {
   return (
     <Card style={{ alignItems: 'center', gap: 8, paddingVertical: 28 }}>
@@ -155,6 +169,7 @@ export function EmptyState({ icon = 'sparkles-outline', title, text, action, onA
   );
 }
 
+// ErrorState — алдааны мессеж + «Дахин» товч
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <View style={styles.error}>
@@ -169,10 +184,12 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   );
 }
 
+// Divider — 1px хэвтээ зураас
 export function Divider() {
   return <View style={{ height: 1, backgroundColor: colors.border, alignSelf: 'stretch' }} />;
 }
 
+// SectionTitle — хэсгийн гарчиг + баруун талд «Бүгдийг» линк
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -186,6 +203,7 @@ export function SectionTitle({ title, action, onAction }: { title: string; actio
   );
 }
 
+// Энэ файлын компонентуудын загварууд
 const styles = StyleSheet.create({
   center: { alignItems: 'center', justifyContent: 'center' },
   card: { backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: radius.lg, padding: 16 },

@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/lib/theme';
 import { StarField } from './StarField';
 
+// Дэлгэцийн тохиргоо: гүйлгэх эсэх, туяа, доош чирж шинэчлэх, доод тогтмол товч
 interface Props {
   children: ReactNode;
   scroll?: boolean;
@@ -18,6 +19,7 @@ interface Props {
 
 /** Бүх дэлгэцийн суурь: safe area, арын градиент, гүйлгэх, гарнаас зайлсхийх */
 export function Screen({ children, scroll, glow, edges = ['top'], contentStyle, refreshing, onRefresh, footer }: Props) {
+  // scroll=true бол ScrollView (урт дэлгэц), үгүй бол энгийн View
   const body = scroll ? (
     <ScrollView
       contentContainerStyle={[styles.content, contentStyle]}
@@ -51,6 +53,7 @@ export function Screen({ children, scroll, glow, edges = ['top'], contentStyle, 
   );
 }
 
+// root — бүтэн дэлгэц, content — дотор талын зай, footer — доод тогтмол хэсэг
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28, gap: 16 },

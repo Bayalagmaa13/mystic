@@ -17,15 +17,18 @@ import { Button } from './Button';
  */
 export function DailyCard() {
   const { session } = useAuth();
+  // draw — өнөөдрийн хөзөр (дугаар + урвуу эсэх), revealed — эргүүлсэн эсэх
   const [draw, setDraw] = useState<{ cardId: number; reversed: boolean } | null>(null);
   const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
     setRevealed(false);
+    // Зочин: огноогоор тооцсон тогтмол хөзөр (хадгалахгүй)
     if (!session) {
       setDraw(guestCardForToday());
       return;
     }
+    // Нэвтэрсэн: өнөөдөр эргүүлсэн бол серверээс авч шууд нээлттэй харуулна
     getTodayDraw(session.user.id)
       .then((d) => {
         if (d) {
@@ -36,6 +39,7 @@ export function DailyCard() {
       .catch(() => setDraw(null));
   }, [session]);
 
+  // Хөзөр дээр дарахад: шинэ хөзөр сугалж серверт хадгалаад эргүүлнэ
   async function reveal() {
     let d = draw;
     if (session && !d) {
@@ -46,6 +50,7 @@ export function DailyCard() {
     setRevealed(true);
   }
 
+  // Дугаараар хөзрийн мэдээллийг (нэр, утга) олно
   const card = draw ? MAJOR_ARCANA[draw.cardId] : null;
 
   return (

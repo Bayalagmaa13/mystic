@@ -1,10 +1,12 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { Animated, Dimensions, StyleSheet, View } from 'react-native';
 
+// Дэлгэцийн өргөн — одыг дэлгэцийн хэмжээнд тараахад
 const { width } = Dimensions.get('window');
 
 /** Арын дэвсгэр дээр анивчих одод (Animated API, native driver) */
 export const StarField = memo(function StarField({ count = 28, height = 420 }: { count?: number; height?: number }) {
+  // useMemo — одны байрлалыг нэг удаа тооцоод хадгална. % (үлдэгдэл) ашиглан тогтмол, жигд тараана
   const stars = useMemo(
     () =>
       Array.from({ length: count }, (_, i) => ({
@@ -24,9 +26,11 @@ export const StarField = memo(function StarField({ count = 28, height = 420 }: {
   );
 });
 
+// Нэг од: тунгалаг байдал 0.2 ↔ 0.9 хооронд мөнхөд анивчина
 function Star({ x, y, size, delay }: { x: number; y: number; size: number; delay: number }) {
   const o = useRef(new Animated.Value(0.2)).current;
   useEffect(() => {
+    // loop + sequence: хүлээх → гэрэлтэх → бүдгэрэх гэсэн дарааллыг давтана
     const loop = Animated.loop(
       Animated.sequence([
         Animated.delay(delay),
@@ -35,6 +39,7 @@ function Star({ x, y, size, delay }: { x: number; y: number; size: number; delay
       ]),
     );
     loop.start();
+    // Компонент устахад анимацыг зогсооно
     return () => loop.stop();
   }, [o, delay]);
   return (

@@ -1,8 +1,11 @@
 // Өгөгдлийн сангийн хүснэгтүүдийн TypeScript төрөл (ERD-тэй ижил)
 
+// Хэрэглэгчийн эрх: энгийн хэрэглэгч эсвэл админ
 export type Role = 'user' | 'admin';
+// Захиалгын 4 төлөв: хүлээгдэж буй → төлөгдсөн → хариулсан, эсвэл цуцлагдсан
 export type OrderStatus = 'pending' | 'paid' | 'answered' | 'cancelled';
 
+// profiles хүснэгтийн нэг мөр — хэрэглэгчийн хувийн мэдээлэл
 export interface Profile {
   id: string;
   full_name: string;
@@ -14,6 +17,7 @@ export interface Profile {
   created_at: string;
 }
 
+// daily_horoscopes — нэг ордын нэг өдрийн зурхай, 1–10 оноотой
 export interface DailyHoroscope {
   id: string;
   sign_id: number;
@@ -27,6 +31,7 @@ export interface DailyHoroscope {
   lucky_number: number;
 }
 
+// topics — асуултын сэдэв (Хайр дурлал, Ажил карьер ...)
 export interface Topic {
   id: number;
   slug: string;
@@ -34,6 +39,7 @@ export interface Topic {
   icon: string;
 }
 
+// tarot_readers — таротчин. reader_topics нь join-оор ирэх сэдвүүд
 export interface TarotReader {
   id: string;
   name: string;
@@ -48,12 +54,14 @@ export interface TarotReader {
   reader_topics?: { topic_id: number; topics?: Topic | null }[];
 }
 
+// orders — захиалга. Доод талын ? тэмдэгтэй талбарууд join-оор (холбоотой хүснэгтээс) ирнэ
 export interface Order {
   id: string;
   order_no: string;
   user_id: string;
   reader_id: string;
   topic_id: number;
+  // Зөвхөн 1, 3, 5 утга авна — өөр тоо бичвэл TypeScript алдаа заана
   question_count: 1 | 3 | 5;
   unit_price: number;
   discount_pct: number;
@@ -68,6 +76,7 @@ export interface Order {
   reviews?: Review[] | Review | null;
 }
 
+// order_questions — захиалгын нэг асуулт ба таротчны хариулт
 export interface OrderQuestion {
   id: string;
   order_id: string;
@@ -78,6 +87,7 @@ export interface OrderQuestion {
   card_image_url: string | null;
 }
 
+// payments — QPay нэхэмжлэх (QR код, банкны линкүүд)
 export interface Payment {
   id: string;
   order_id: string;
@@ -92,6 +102,7 @@ export interface Payment {
   paid_at: string | null;
 }
 
+// reviews — хэрэглэгчийн өгсөн 1–5 одны үнэлгээ
 export interface Review {
   id: string;
   order_id: string;

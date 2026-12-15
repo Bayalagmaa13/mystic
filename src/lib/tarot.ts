@@ -1,6 +1,7 @@
 // Тарот — Их Аркан (Major Arcana) 22 хөзөр, монгол тайлбартай
 // «Өдрийн хөзөр» боломжид ашиглана.
 
+// Нэг хөзрийн бүтэц: дугаар, нэр, икон, шууд ба урвуу утга
 export interface TarotCard {
   id: number;
   roman: string;
@@ -10,6 +11,7 @@ export interface TarotCard {
   reversed: string;
 }
 
+// Их Арканы 22 хөзөр. id нь массивын индекстэй тэнцүү тул MAJOR_ARCANA[id] гэж шууд авна
 export const MAJOR_ARCANA: TarotCard[] = [
   { id: 0, roman: '0', name: 'Тэнэг', icon: 'walk-outline', upright: 'Шинэ эхлэл, гэнэн итгэл, эрсдэл даахаас бүү ай.', reversed: 'Болгоомжгүй алхам. Үсрэхээсээ өмнө доош хар.' },
   { id: 1, roman: 'I', name: 'Илбэчин', icon: 'color-wand-outline', upright: 'Танд бүх хэрэгсэл бий. Хүсэл зоригоо үйлдэл болго.', reversed: 'Чадвараа дутуу ашиглаж байна. Төвлөрлөө сэргээ.' },
@@ -36,12 +38,15 @@ export const MAJOR_ARCANA: TarotCard[] = [
 ];
 
 /** Зочинд: огноо дээр тулгуурласан тогтмол хөзөр (нэг өдөр нэг л хөзөр) */
+// Огноог нэг тоо болгоод, түүнээс хөзрийн дугаар гаргана → нэг өдөр хэдэн ч удаа нээсэн ижил хөзөр
 export function guestCardForToday(seed = 0) {
   const d = new Date();
   const n = d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate() + seed;
+  // % 22 — 0..21 хооронд үлдэгдэл; 7919 анхны тоо тул хөзрүүд жигд тархана
   return { cardId: (n * 7919) % 22, reversed: n % 5 === 0 };
 }
 
+// Нэвтэрсэн хэрэглэгчид: санамсаргүй хөзөр, 25% магадлалтайгаар урвуу буух
 export const randomDraw = () => ({
   cardId: Math.floor(Math.random() * 22),
   reversed: Math.random() < 0.25,

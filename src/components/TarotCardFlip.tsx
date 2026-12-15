@@ -7,6 +7,7 @@ import { colors, fonts } from '@/lib/theme';
 import type { TarotCard } from '@/lib/tarot';
 import { Txt } from './Txt';
 
+// card — харуулах хөзөр, revealed — эргүүлсэн эсэх, reversed — урвуу буусан эсэх
 interface Props {
   card: TarotCard | null; // null бол нүүрээрээ доош
   reversed?: boolean;
@@ -20,14 +21,18 @@ interface Props {
  * rotateY 0° → 180°: ар тал нь алга болж, нүүр тал гарч ирнэ (backfaceVisibility: hidden).
  */
 export function TarotCardFlip({ card, reversed, revealed, onPress, width = 132 }: Props) {
+  // Тарот хөзрийн харьцаа 1:1.6
   const height = width * 1.6;
+  // flip: 0 = ар тал харагдана, 1 = нүүр тал харагдана
   const flip = useRef(new Animated.Value(revealed ? 1 : 0)).current;
 
   useEffect(() => {
+    // spring — пүрш шиг зөөлөн хөдөлгөөн; useNativeDriver — native талд ажиллаж жигд байна
     Animated.spring(flip, { toValue: revealed ? 1 : 0, friction: 7, tension: 40, useNativeDriver: true }).start();
     if (revealed) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
   }, [revealed, flip]);
 
+  // interpolate — 0..1 утгыг өнцөг болгон хувиргана. Ар тал 0→180°, нүүр тал 180→360°
   const backRotate = flip.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] });
   const frontRotate = flip.interpolate({ inputRange: [0, 1], outputRange: ['180deg', '360deg'] });
 
@@ -58,6 +63,7 @@ export function TarotCardFlip({ card, reversed, revealed, onPress, width = 132 }
   );
 }
 
+// backfaceVisibility: 'hidden' — тал бүр эргэж ар тал нь харагдах үед алга болно
 const styles = StyleSheet.create({
   face: { position: 'absolute', borderRadius: 14, overflow: 'hidden', backfaceVisibility: 'hidden', borderWidth: 1, borderColor: colors.gold },
   center: { alignItems: 'center', justifyContent: 'center' },

@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, radius } from '@/lib/theme';
 import { Txt } from './Txt';
 
+// extends TextInputProps — TextInput-ийн бүх prop + манай нэмэлт (label, error, icon, password)
 interface Props extends TextInputProps {
   label?: string;
   error?: string | null;
@@ -14,6 +15,7 @@ interface Props extends TextInputProps {
 
 /** Шошго, алдааны мессеж, нууц үг харах товчтой оролтын талбар */
 export function Input({ label, error, icon, right, password, style, multiline, ...rest }: Props) {
+  // focused — талбар идэвхтэй эсэх (хүрээний өнгө солих), hidden — нууц үгийг нуух эсэх
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(true);
 
@@ -50,6 +52,7 @@ export function Input({ label, error, icon, right, password, style, multiline, .
   );
 }
 
+// Оролтын хайрцаг ба текстийн загвар
 const styles = StyleSheet.create({
   box: {
     height: 52, borderRadius: radius.md, borderWidth: 1, backgroundColor: colors.surface,

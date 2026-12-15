@@ -7,9 +7,11 @@ import type { Order, TarotReader, Topic } from '@/lib/types';
 import { Txt } from './Txt';
 import { Avatar, Badge, Card, StatusBadge, hashSeed } from './ui';
 
+// Таротчны карт — Тарот таб, нүүр, дуртай жагсаалтад ашиглана. compact=true бол жижиг хувилбар
 export function ReaderCard({
   reader, topics, isFav, onFav, onPress, compact,
 }: { reader: TarotReader; topics?: Topic[]; isFav?: boolean; onFav?: () => void; onPress?: () => void; compact?: boolean }) {
+  // Таротчны сэдвийн id-уудыг нэр болгоно; filter(Boolean) — олдоогүйг (undefined) хасна
   const tags = (reader.reader_topics ?? [])
     .map((rt) => topics?.find((t) => t.id === rt.topic_id)?.name)
     .filter(Boolean) as string[];
@@ -59,6 +61,7 @@ export function ReaderCard({
   );
 }
 
+// Захиалгын карт — Захиалга табд. footer-оор доор нь товч (Төлөх, Цуцлах ...) нэмж болно
 export function OrderCard({ order, onPress, footer }: { order: Order; onPress?: () => void; footer?: React.ReactNode }) {
   const name = order.tarot_readers?.name ?? 'Таротчин';
   return (
