@@ -13,7 +13,10 @@
     },
     "android": {
       "package": "mn.ufe.mystic",
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "plugins": [
       "expo-router",
@@ -21,7 +24,10 @@
       "expo-font",
       [
         "expo-splash-screen",
-        { "backgroundColor": "#0F0B1E", "imageWidth": 160 }
+        {
+          "backgroundColor": "#0F0B1E",
+          "imageWidth": 160
+        }
       ],
       [
         "expo-image-picker",
@@ -32,7 +38,9 @@
       ],
       [
         "expo-notifications",
-        { "color": "#E8C27A" }
+        {
+          "color": "#E8C27A"
+        }
       ]
     ],
     "experiments": {
@@ -40,8 +48,14 @@
     },
     "extra": {
       "eas": {
-        "projectId": ""
+        "projectId": "d216b257-c8a9-4319-9490-82a8577c4172"
+      },
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
       }
-    }
+    },
+    "owner": "bayalagmaa"
   }
 }
