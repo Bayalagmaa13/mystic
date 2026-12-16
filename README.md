@@ -82,7 +82,9 @@ eas login
 eas init                       # app.json-д projectId нэмэгдэнэ
 eas build -p android --profile preview
 ```
-Android дээр Expo Go push мэдэгдэл дэмжихгүй тул push-ийг APK дээр шалгана.
+Build дуусахад гарах линкийг Android утсаараа нээж, **Install** дарж суулгана.
+
+Android дээр Expo Go push мэдэгдэл дэмжихгүй тул push-ийг APK дээр шалгана. Android push-д Firebase (FCM) түлхүүрийг `eas credentials`-аар нэмсэн байх шаардлагатай.
 
 ### 5. Админ эрх
 SQL Editor дээр:
@@ -95,6 +97,24 @@ where id = (select id from auth.users where email = 'таны@имэйл.mn');
 alter table public.profiles enable trigger profiles_before_update;
 commit;
 ```
+
+### 6. Төлбөрийг туршиж үзэх
+QPay-ийн sandbox-д бодит мөнгө төлөх боломжгүй тул төлбөр баталгаажих хариуг `mock` горимоор орлуулна.
+
+1. `QPAY_MODE=sandbox` үед энгийн хэрэглэгчээр нэвтэрч захиалга үүсгээд **Төлөх** дарна. QPay-ийн QR болон банкны линкүүд гарч ирнэ, захиалга «Хүлээгдэж буй» төлөвтэй байна.
+2. Supabase → **Edge Functions → Secrets** хэсэгт `QPAY_MODE=mock` болгоно. Өмнө нь үүссэн QR хэвээр харагдана. Энэ горимд шинээр үүсгэсэн захиалгын QR хоосон байна.
+3. Апп дээр **Төлбөр шалгах** дарна. «Төлбөр амжилттай» дэлгэц гарна.
+4. Supabase → **Table Editor**: `payments.status` болон `orders.status` нь `paid`, `paid_at` бөглөгдсөн байна.
+5. Webhook-ийг тусад нь шалгах: `/functions/v1/qpay-webhook?order_id=<id>&token=<callback_token>` хаягийг дуудна. Token буруу бол `403`, зөв бол `SUCCESS` буцаана.
+6. Туршилт дууссаны дараа `QPAY_MODE=sandbox` болгож буцаана.
+
+### 7. Туршилтын бүртгэл
+| Эрх | Юу шалгах вэ |
+|---|---|
+| Энгийн хэрэглэгч | Захиалга үүсгэх, засах, цуцлах, төлбөр төлөх, хариулт унших |
+| Админ | Профайл → **Админ хэсэг**: статистик, захиалга, төлбөр, хэрэглэгч, асуултад хариулах |
+
+Нэвтрэх имэйл, нууц үгийг аюулгүй байдлын үүднээс энд бичээгүй, Assignment-ийн тайлбарт өгсөн.
 
 ---
 
@@ -109,6 +129,9 @@ app/                      ← Expo Router дэлгэцүүд (файл = мар�
   order/[id].tsx          Дэлгэрэнгүй, засах, цуцлах, устгах, үнэлгээ
   order/pay/[id].tsx      QPay төлбөр + Realtime
   compatibility.tsx       Ордын тохироо
+  reset.tsx               Шинэ нууц үг оруулах (имэйл дэх линкээс)
+  admin/index.tsx         Админ: статистик, захиалга, төлбөр, хэрэглэгч
+  admin/order/[id].tsx    Админ: төлөгдсөн асуултад хариулах
 src/
   components/             Дахин ашиглах UI (Button, Input, Card, TarotCardFlip…)
   context/AuthContext     Нэвтрэлтийн төлөв (session, profile)
