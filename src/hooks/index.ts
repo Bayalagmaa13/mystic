@@ -1,5 +1,5 @@
 // ФАЙЛЫН ҮҮРЭГ: Олон дэлгэцэд давтагддаг логикийг custom hook болгон нэг дор бичсэн.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -91,12 +91,14 @@ export function useQuery<T>(fn: () => Promise<T>, deps: unknown[], opts: { refet
 export function useOrderRealtime(filter: string | null, onChange: (row: Partial<Order>) => void) {
   // Хамгийн сүүлийн callback-ийг ref-д хадгална — channel дахин нээгдэхгүй
   const cb = useRef(onChange);
+  // Нэг захиалгыг хоёр дэлгэц зэрэг сонсож болно (дэлгэрэнгүй, төлбөр) — сувгийн нэр давхцахгүй байх ёстой
+  const uid = useId();
   cb.current = onChange;
   useEffect(() => {
     if (!filter) return;
     const channel = supabase
       // Realtime суваг нээнэ. filter жишээ: `id=eq.<захиалгын id>` эсвэл `user_id=eq.<uid>`
-      .channel(`orders:${filter}`)
+      .channel(`orders:${filter}:${uid}`)
       // orders хүснэгтэд UPDATE болох бүрд шинэ мөрийг (payload.new) callback руу өгнө
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter }, (payload) =>
         cb.current(payload.new as Partial<Order>),
@@ -104,7 +106,7 @@ export function useOrderRealtime(filter: string | null, onChange: (row: Partial<
       .subscribe();
     // Дэлгэцээс гарахад сувгийг хаана
     return () => { supabase.removeChannel(channel); };
-  }, [filter]);
+  }, [filter, uid]);
 }
 
 /** Хайлтын үгийг 350мс хүлээгээд илгээнэ (товч бүрт сервер дуудахгүй) */
